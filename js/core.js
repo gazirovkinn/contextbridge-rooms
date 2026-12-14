@@ -132,6 +132,14 @@
   // ---- status interpretation ----
   const STATES = ["open", "running", "closing", "closed"];
 
+  // close_reason of GET /rooms/{code} (since S3) → the page's own line; "completed" and unknown reasons → "st_closed".
+  const CLOSE_KEYS = {
+    timed_out: "st_timed_out",
+    failed: "st_closed_failed",
+    no_participants: "st_closed_no_participants",
+    mediator_restarted: "st_closed_restarted",
+  };
+
   /** Maps a public status object to one message key and flags. Server text is never used as a message. */
   function describeStatus(st, nowMs) {
     if (!st || !STATES.includes(st.state)) return { key: "st_unknown", final: false };
@@ -153,8 +161,7 @@
       default:
         // The public status has no close reason in DESIGN.md; use it when the server sends one.
         // (A completed room looked at after its expiry must not read "timed out", so no guess from expires_at.)
-        if (st.close_reason === "timed_out") return { key: "st_timed_out", final: true };
-        return { key: "st_closed", final: true };
+        return { key: CLOSE_KEYS[st.close_reason] || "st_closed", final: true };
     }
   }
 
@@ -228,6 +235,7 @@
     joinSentence,
     cbJoinCommand,
     describeStatus,
+    CLOSE_KEYS,
     canStart,
     startHintKey,
     errorKey,

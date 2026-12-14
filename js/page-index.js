@@ -13,6 +13,7 @@
   let lastStatusKey = null;
   let result = null; // { for_you, shared, contact }
   let resultFinal = false;
+  let resultExpired = false; // GET /seat/result said result_expired (60 minutes after close)
   let poller = null;
   let createError = null; // { key, detail }
   let fieldErrors = {};
@@ -141,6 +142,7 @@
     lastStatusKey = "st_loading";
     result = null;
     resultFinal = false;
+    resultExpired = false;
     show($("create-view"), false);
     show($("room-view"), true);
     renderRoomStatic();
@@ -198,6 +200,12 @@
         resultFinal = closed; // no key: nothing more to fetch
         lastStatusKey = "e_unauthorized";
       }
+      return;
+    }
+    if (res.data && res.data.result_expired === true) {
+      // A result fetched earlier stays visible in this tab; only a tab without one shows the expired line.
+      resultExpired = !result;
+      resultFinal = true;
       return;
     }
     const r = res.data && res.data.result;
@@ -258,7 +266,8 @@
       setResultText($("result-shared"), result.shared);
       setResultText($("result-contact"), result.contact);
     }
-    show($("result-none"), !has && st === "closed" && resultFinal);
+    show($("result-none"), !has && st === "closed" && resultFinal && !resultExpired);
+    show($("result-expired"), !has && resultExpired);
   }
 
   async function onStart() {

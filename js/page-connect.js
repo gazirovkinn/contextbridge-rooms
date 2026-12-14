@@ -33,4 +33,5 @@
   render();
   wireCopy($("copy-mcp"), () => core.mcpUrl(cfg.BASE));
   wireCopy($("copy-cc"), () => core.claudeCodeCommand(cfg.BASE));
+  wireCopy($("copy-create"), () => CBR.t("c_create_sentence"));
 })(globalThis);

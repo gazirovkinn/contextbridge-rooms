@@ -211,6 +211,7 @@
   }
 
   function statusKind(key) {
+    if (key === "st_closed_failed" || key === "st_closed_no_participants" || key === "st_closed_restarted") return "warn";
     if (key === "st_open" || key === "st_result_ready" || key === "st_result_ready_guest" || key === "start_done") return "ok";
     if (key === "st_running" || key === "st_loading" || key === "st_closed" || key === "st_closed_guest") return "info";
     return key === "st_waiting_mediator" || key === "st_full" ? "warn" : "error";
