@@ -54,7 +54,7 @@
         <div class="field-row">
           <div class="field">
             <label for="f-name" data-i18n="f_name">Your name</label>
-            <input id="f-name" name="host_name" type="text" maxlength="60" autocomplete="nickname" required aria-describedby="f-name-hint f-name-err" data-i18n-ph="f_name_ph">
+            <input id="f-name" name="host_name" type="text" maxlength="30" autocomplete="nickname" required aria-describedby="f-name-hint f-name-err" data-i18n-ph="f_name_ph">
             <p class="hint" id="f-name-hint" data-i18n="f_name_hint"></p>
             <p class="err" id="f-name-err" hidden></p>
           </div>
@@ -64,6 +64,12 @@
             <p class="hint" id="f-max-hint" data-i18n="f_max_hint"></p>
             <p class="err" id="f-max-err" hidden></p>
           </div>
+        </div>
+        <div class="field">
+          <label for="f-key" data-i18n="f_key">Organiser's passphrase (optional)</label>
+          <input id="f-key" name="create_key" type="password" maxlength="200" autocomplete="off" aria-describedby="f-key-hint f-key-err">
+          <p class="hint" id="f-key-hint" data-i18n="f_key_hint"></p>
+          <p class="err" id="f-key-err" hidden></p>
         </div>
         <p id="create-msg" class="status-line" role="alert" hidden></p>
         <p id="create-detail" class="hint" hidden></p>
@@ -97,7 +103,7 @@
         <h2 data-i18n="status_title">Room status</h2>
         <dl class="facts">
           <dt data-i18n="label_mediator">Mediator</dt><dd><span id="host-mediator" class="pill"></span></dd>
-          <dt data-i18n="label_people">In the room</dt><dd><span id="host-count"></span><ul id="host-names" class="names"></ul></dd>
+          <dt data-i18n="label_people">In the room</dt><dd><span id="host-count"></span><ul id="host-names" class="names"></ul><p id="host-names-hint" class="hint" hidden></p></dd>
           <dt data-i18n="label_progress">Progress</dt><dd class="progress-row"><progress id="host-progress" max="100" value="0" aria-labelledby="host-progress-text"></progress> <span id="host-progress-text">0%</span></dd>
         </dl>
         <p id="host-closes" class="hint" hidden></p>
@@ -106,6 +112,11 @@
           <p id="start-hint" class="hint"></p>
         </div>
         <p id="start-msg" class="status-line" role="alert" hidden></p>
+        <div id="lock-row" class="start-row" hidden>
+          <button type="button" id="lock-btn" class="btn-secondary" aria-describedby="lock-state"></button>
+          <p id="lock-state" class="hint"></p>
+        </div>
+        <p id="manage-msg" class="status-line" role="alert" hidden></p>
       </div>
 
       <div class="panel" id="result-panel" hidden>
@@ -146,6 +157,12 @@
         <li data-i18n="limits_7"></li>
         <li data-i18n="limits_8"></li>
         <li data-i18n="limits_9"></li>
+        <li data-i18n="limits_10"></li>
+        <li data-i18n="limits_11"></li>
+        <li data-i18n="limits_12"></li>
+        <li data-i18n="limits_13"></li>
+        <li data-i18n="limits_14"></li>
+
       </ul>
       <p id="shortlist-note" class="hint shortlist-note" data-i18n="limits_shortlist" hidden></p>
     </section>

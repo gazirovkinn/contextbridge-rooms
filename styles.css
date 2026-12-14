@@ -149,3 +149,4 @@ progress { width: min(100%, 18rem); height: 1.1rem; accent-color: var(--accent);
   .btn-primary, .btn-secondary, .btn-small { transition: background-color 120ms; }
 }
 @media print { .top, .actions { display: none; } }
+.names li .btn-remove { margin-left: 0.5rem; }

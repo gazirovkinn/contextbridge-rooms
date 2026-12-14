@@ -57,7 +57,7 @@
           <p data-i18n="step2_text"></p>
           <div class="field">
             <label for="guest-name" data-i18n="step2_name_label">Your name in the room</label>
-            <input id="guest-name" type="text" maxlength="60" autocomplete="nickname" aria-describedby="guest-name-err">
+            <input id="guest-name" type="text" maxlength="30" autocomplete="nickname" aria-describedby="guest-name-err">
             <p class="err" id="guest-name-err" hidden></p>
           </div>
           <blockquote id="sentence" class="sentence"></blockquote>
@@ -77,7 +77,7 @@
         <p class="hint" data-i18n="status_hint"></p>
         <dl class="facts">
           <dt data-i18n="label_mediator">Mediator</dt><dd><span id="guest-mediator" class="pill"></span></dd>
-          <dt data-i18n="label_people">In the room</dt><dd><span id="guest-count"></span><ul id="guest-names" class="names"></ul></dd>
+          <dt data-i18n="label_people">In the room</dt><dd><span id="guest-count"></span><p id="guest-names-note" class="hint" data-i18n="names_private"></p></dd>
           <dt data-i18n="label_progress">Progress</dt><dd class="progress-row"><progress id="guest-progress" max="100" value="0" aria-labelledby="guest-progress-text"></progress> <span id="guest-progress-text">0%</span></dd>
         </dl>
         <p id="guest-closes" class="hint" hidden></p>
@@ -104,6 +104,11 @@
           <li data-i18n="limits_7"></li>
           <li data-i18n="limits_8"></li>
           <li data-i18n="limits_9"></li>
+          <li data-i18n="limits_10"></li>
+          <li data-i18n="limits_11"></li>
+          <li data-i18n="limits_12"></li>
+          <li data-i18n="limits_13"></li>
+          <li data-i18n="limits_14"></li>
         </ul>
         <p id="shortlist-note" class="hint shortlist-note" data-i18n="limits_shortlist" hidden></p>
       </section>

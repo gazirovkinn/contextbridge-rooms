@@ -165,24 +165,9 @@
     }
   }
 
-  /** Fills a status panel (shared by index and join): names list, mediator, progress, closes-at. */
+  /** Fills a status panel (shared by index and join): people count, mediator, progress, closes-at. Names are drawn by the host page only. */
   function renderStatusPanel(prefix, st) {
-    const list = $(prefix + "-names");
-    const names = Array.isArray(st.joined_names) ? st.joined_names.filter((n) => typeof n === "string") : [];
-    clear(list);
-    if (names.length === 0) {
-      const li = doc.createElement("li");
-      li.className = "muted";
-      li.textContent = CBR.t("nobody_yet");
-      list.appendChild(li);
-    } else {
-      for (const n of names) {
-        const li = doc.createElement("li");
-        li.textContent = n;
-        list.appendChild(li);
-      }
-    }
-    const count = Number.isFinite(st.participants) ? st.participants : names.length;
+    const count = Number.isFinite(st.participants) ? st.participants : 0;
     setText($(prefix + "-count"), CBR.t("people_count", { n: count }));
     const med = $(prefix + "-mediator");
     setText(med, st.mediator_ready ? CBR.t("mediator_on") : CBR.t("mediator_off"));
@@ -214,7 +199,7 @@
     if (key === "st_closed_failed" || key === "st_closed_no_participants" || key === "st_closed_restarted") return "warn";
     if (key === "st_open" || key === "st_result_ready" || key === "st_result_ready_guest" || key === "start_done") return "ok";
     if (key === "st_running" || key === "st_loading" || key === "st_closed" || key === "st_closed_guest") return "info";
-    return key === "st_waiting_mediator" || key === "st_full" ? "warn" : "error";
+    return key === "st_waiting_mediator" || key === "st_full" || key === "st_locked" ? "warn" : "error";
   }
 
   CBR.ui = { $, setText, show, clear, drawQr, copyText, wireCopy, announce, makePoller, initLang, renderStatusPanel, setStatusLine, statusKind };

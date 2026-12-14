@@ -46,5 +46,8 @@
     roomStatus: (code) => call("GET", "/rooms/" + enc(code)),
     startRoom: (code, token) => call("POST", "/rooms/" + enc(code) + "/start", { token, body: {} }),
     seatResult: (token) => call("GET", "/seat/result", { token }),
+    seatStatus: (token) => call("GET", "/seat/status", { token }),
+    lockRoom: (code, token, locked) => call("POST", "/rooms/" + enc(code) + "/lock", { token, body: { locked: locked === true } }),
+    removeSeat: (code, token, seatId) => call("POST", "/rooms/" + enc(code) + "/remove", { token, body: { seat_id: seatId } }),
   };
 })(globalThis);

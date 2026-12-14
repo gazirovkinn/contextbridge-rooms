@@ -17,6 +17,9 @@
   let poller = null;
   let createError = null; // { key, detail }
   let fieldErrors = {};
+  let seatInfo = null; // GET /seat/status of the host seat; null when it failed (then only the count is shown)
+  let pendingRemove = null; // { seat_id, timer }: first click on "Remove" done, waiting for the confirming click
+  let manageBusy = false;
 
   // ---- storage ----
   function loadHost() {
@@ -46,7 +49,7 @@
   }
 
   // ---- create form ----
-  const FIELDS = { title: "f-title", goal: "f-goal", host_name: "f-name", max_participants: "f-max", template: null };
+  const FIELDS = { title: "f-title", goal: "f-goal", host_name: "f-name", max_participants: "f-max", create_key: "f-key", template: null };
 
   function showFieldErrors(errors) {
     for (const [field, id] of Object.entries(FIELDS)) {
@@ -73,6 +76,7 @@
       template: tpl ? tpl.value : "",
       host_name: $("f-name").value,
       max_participants: $("f-max").value,
+      create_key: $("f-key").value,
     };
   }
 
@@ -139,6 +143,9 @@
   // ---- room view ----
   function enterRoom() {
     lastStatus = null;
+    seatInfo = null;
+    clearPending();
+    show($("manage-msg"), false);
     lastStatusKey = "st_loading";
     result = null;
     resultFinal = false;
@@ -185,11 +192,23 @@
     const desc = core.describeStatus(lastStatus, Date.now());
     lastStatusKey = desc.key;
     if (typeof lastStatus.title === "string") setText($("room-title"), lastStatus.title);
+    await fetchSeatInfo();
     if (lastStatus.state === "closing" || lastStatus.state === "closed") await fetchResult(lastStatus.state === "closed");
     renderStatus();
     renderResult();
     if (lastStatus.state === "closed" && resultFinal) return "stop";
     return undefined;
+  }
+
+  /** Names and remove buttons come from the host's own seat status; when it fails the page shows the count only. */
+  async function fetchSeatInfo() {
+    const st = lastStatus && lastStatus.state;
+    if (st !== "open" && st !== "running") {
+      seatInfo = null;
+      return;
+    }
+    const res = await CBR.api.seatStatus(host.seat);
+    seatInfo = res.ok && res.data && Array.isArray(res.data.seats) ? res.data : null;
   }
 
   async function fetchResult(closed) {
@@ -238,12 +257,119 @@
     const key = lastStatusKey || "st_loading";
     setStatusLine($("room-status"), key, statusKind(key));
     if (lastStatus) renderStatusPanel("host", lastStatus);
+    renderNames();
+    renderLock();
     const btn = $("start-btn");
     const canStart = core.canStart(lastStatus) && key !== "st_unreachable";
     btn.disabled = !canStart || btn.dataset.busy === "1";
     const hint = core.startHintKey(lastStatus);
     setText($("start-hint"), hint ? CBR.t(hint) : "");
     show($("start-btn").parentElement, !lastStatus || lastStatus.state === "open");
+  }
+
+  function clearPending() {
+    if (pendingRemove) clearTimeout(pendingRemove.timer);
+    pendingRemove = null;
+  }
+
+  function canManage() {
+    const st = lastStatus && lastStatus.state;
+    return !!seatInfo && (st === "open" || st === "running");
+  }
+
+  function renderNames() {
+    const list = $("host-names");
+    clear(list);
+    const hint = $("host-names-hint");
+    if (!seatInfo) {
+      // seat status failed or the room is over: the count above is all there is
+      show(hint, false);
+      return;
+    }
+    const seats = seatInfo.seats.filter((x) => x && typeof x.seat_id === "string" && typeof x.display_name === "string");
+    if (seats.length === 0) {
+      const li = doc().createElement("li");
+      li.className = "muted";
+      li.textContent = CBR.t("nobody_yet");
+      list.appendChild(li);
+    }
+    for (const seat of seats) {
+      const li = doc().createElement("li");
+      const name = doc().createElement("span");
+      name.textContent = seat.display_name;
+      li.appendChild(name);
+      if (seat.is_host !== true && canManage()) {
+        const b = doc().createElement("button");
+        b.type = "button";
+        b.className = "btn-small btn-remove";
+        const confirming = !!pendingRemove && pendingRemove.seat_id === seat.seat_id;
+        b.textContent = CBR.t(confirming ? "remove_confirm" : "remove_btn");
+        b.setAttribute("aria-label", CBR.t(confirming ? "remove_confirm" : "remove_btn") + ": " + seat.display_name);
+        b.addEventListener("click", () => onRemoveClick(seat.seat_id, seat.display_name));
+        li.appendChild(b);
+      }
+      list.appendChild(li);
+    }
+    setText(hint, CBR.t("names_host_hint"));
+    show(hint, true);
+  }
+
+  function doc() {
+    return root.document;
+  }
+
+  function showManage(key, kind) {
+    const m = $("manage-msg");
+    setStatusLine(m, key, kind);
+    show(m, true);
+  }
+
+  async function onRemoveClick(seatId) {
+    if (manageBusy) return;
+    if (!pendingRemove || pendingRemove.seat_id !== seatId) {
+      clearPending();
+      pendingRemove = { seat_id: seatId, timer: setTimeout(() => { pendingRemove = null; renderNames(); }, 5000) };
+      renderNames();
+      return;
+    }
+    clearPending();
+    manageBusy = true;
+    renderNames();
+    const res = await CBR.api.removeSeat(host.code, host.seat, seatId);
+    manageBusy = false;
+    if (res.ok) {
+      showManage("remove_done", "ok");
+      CBR.ui.announce(CBR.t("remove_done"));
+    } else showManage(core.errorKey(res), "error");
+    poller.now();
+  }
+
+  function renderLock() {
+    const open = !!lastStatus && lastStatus.state === "open";
+    const row = $("lock-row");
+    show(row, open);
+    if (!open) return;
+    const locked = lastStatus.locked === true;
+    const btn = $("lock-btn");
+    btn.textContent = CBR.t(locked ? "unlock_btn" : "lock_btn");
+    btn.disabled = manageBusy;
+    setText($("lock-state"), CBR.t(locked ? "lock_state_locked" : "lock_state_open"));
+  }
+
+  async function onLock() {
+    if (!lastStatus || manageBusy) return;
+    const want = lastStatus.locked !== true;
+    manageBusy = true;
+    renderLock();
+    const res = await CBR.api.lockRoom(host.code, host.seat, want);
+    manageBusy = false;
+    if (res.ok && res.data && typeof res.data.locked === "boolean") {
+      lastStatus.locked = res.data.locked;
+      show($("manage-msg"), false);
+      CBR.ui.announce(CBR.t(res.data.locked ? "lock_state_locked" : "lock_state_open"));
+    } else showManage(res.ok ? "e_unexpected" : core.errorKey(res), "error");
+    renderLock();
+    poller.now();
   }
 
   function setResultText(node, text) {
@@ -295,6 +421,9 @@
     forgetHost();
     host = null;
     lastStatus = null;
+    seatInfo = null;
+    clearPending();
+    show($("manage-msg"), false);
     clear($("join-qr"));
     show($("room-view"), false);
     show($("create-view"), true);
@@ -309,6 +438,8 @@
       renderRoomStatic();
       renderStatus();
       renderResult();
+      const mm = $("manage-msg");
+      if (!mm.hidden && mm.dataset.key) setStatusLine(mm, mm.dataset.key, mm.className.includes("error") ? "error" : "ok");
       const m = $("start-msg");
       if (!m.hidden && m.dataset.key) setStatusLine(m, m.dataset.key, m.className.includes("error") ? "error" : "ok");
     }
@@ -320,6 +451,7 @@
     $("create-form").addEventListener("submit", onCreate);
     $("create-form").addEventListener("change", renderShortlistNote);
     $("start-btn").addEventListener("click", onStart);
+    $("lock-btn").addEventListener("click", onLock);
     $("new-room").addEventListener("click", leaveRoom);
     wireCopy($("copy-join"), () => joinLink());
     host = loadHost();

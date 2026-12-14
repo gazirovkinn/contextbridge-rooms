@@ -75,15 +75,18 @@
   }
 
   const charCount = (s) => Array.from(s).length;
-  const NAME_RE = /^[\p{L}\p{N} .,'_-]+$/u;
+  // Same rule as the server: 1 to 3 words, single spaces, each word starts with a letter and holds letters, marks, ' and -.
+  const NAME_RE = /^\p{L}[\p{L}\p{M}'-]*(?: \p{L}[\p{L}\p{M}'-]*){0,2}$/u;
+  const SCRIPT_RES = [/\p{Script=Latin}/u, /\p{Script=Cyrillic}/u, /\p{Script=Greek}/u];
   const TEMPLATES = ["teammate_match", "shortlist", "service_fit", "open"];
-  const LIMITS = { title: 120, goal: 2000, name: 60, maxMin: 2, maxMax: 100, maxDefault: 12 };
+  const LIMITS = { title: 120, goal: 2000, name: 30, createKey: 200, maxMin: 2, maxMax: 100, maxDefault: 12 };
 
   function validateName(raw) {
     const v = cleanText(raw, false).replace(/ {2,}/g, " ");
     if (!v) return { value: v, error: "err_required" };
     if (charCount(v) > LIMITS.name) return { value: v, error: "err_too_long", max: LIMITS.name };
     if (!NAME_RE.test(v)) return { value: v, error: "err_name_chars" };
+    if (SCRIPT_RES.filter((re) => re.test(v)).length > 1) return { value: v, error: "err_name_chars" };
     return { value: v, error: null };
   }
 
@@ -107,6 +110,11 @@
       if (!Number.isInteger(n) || n < LIMITS.maxMin || n > LIMITS.maxMax) errors.max_participants = { key: "err_max_range" };
       else body.max_participants = n;
     }
+    const key = String(input.create_key == null ? "" : input.create_key).trim(); // passphrase: sent as typed, no normalisation
+    if (key) {
+      if (charCount(key) > LIMITS.createKey) errors.create_key = { key: "err_too_long", max: LIMITS.createKey };
+      else body.create_key = key;
+    }
     return { ok: Object.keys(errors).length === 0, body, errors };
   }
 
@@ -123,7 +131,7 @@
       : `Join the ContextBridge room ${c} with the ${connectorName} connector as my agent; ask me which name to use. Answer the mediator's questions only from what you know about me; if you don't know, say so instead of guessing. Keep checking the room until the result is ready, then show it to me.`;
   }
 
-  /** `cb join` command; names are limited to letters, digits, space and . , ' _ - so double quotes are safe. */
+  /** `cb join` command; names are limited to letters, marks, space, ' and - so double quotes are safe. */
   function cbJoinCommand(code, name, base) {
     const n = name || "Your Name";
     return `cb join ${code} --brain ~/ContextBridge/brain/me --name "${n}" --server ${String(base).replace(/\/+$/, "")}`;
@@ -152,6 +160,7 @@
         if (expired) return { key: "st_timed_out", final: false };
         if (!st.mediator_ready) return { key: "st_waiting_mediator", final: false };
         if (max !== null && participants >= max) return { key: "st_full", final: false };
+        if (st.locked === true) return { key: "st_locked", final: false };
         return { key: "st_open", final: false };
       case "running":
         if (expired) return { key: "st_timed_out", final: false };
@@ -181,6 +190,9 @@
     not_found: "st_not_found",
     room_full: "st_full",
     room_closed: "st_closed",
+    room_locked: "e_room_locked",
+    rate_limited: "e_rate_limited",
+    create_key_required: "e_create_key",
     room_not_open: "e_room_not_open",
     mediator_not_ready: "st_waiting_mediator",
     not_enough_participants: "start_hint_guests",
