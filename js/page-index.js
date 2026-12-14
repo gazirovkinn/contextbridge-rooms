@@ -152,6 +152,8 @@
     resultExpired = false;
     show($("create-view"), false);
     show($("room-view"), true);
+    $("self-token").hidden = true;
+    renderSelf();
     renderRoomStatic();
     renderStatus();
     renderResult();
@@ -435,6 +437,7 @@
   function rerender() {
     renderCreateError();
     if (host) {
+      renderSelf();
       renderRoomStatic();
       renderStatus();
       renderResult();
@@ -446,6 +449,37 @@
     showFieldErrors(fieldErrors); // re-translate visible field errors
   }
 
+  // The host takes part through their own Claude (owner's feedback of 14.12: copying the token from the console was
+  // too hard). The token is hidden by default: the host page is often on a projector, and the token opens the seat.
+  function selfSentence() {
+    return CBR.t("self_sentence").replace("{code}", core.formatCode(host.code)).replace("{seat}", host.seat);
+  }
+
+  function renderSelf() {
+    const shown = !$("self-token").hidden;
+    const btn = $("show-token");
+    btn.dataset.i18n = shown ? "self_hide_btn" : "self_show_btn";
+    btn.textContent = CBR.t(btn.dataset.i18n);
+    btn.setAttribute("aria-expanded", shown ? "true" : "false");
+    setText($("self-token"), shown && host ? host.seat : "");
+  }
+
+  async function onCopySelf() {
+    if (!host) return;
+    const btn = $("copy-self");
+    const ok = await CBR.ui.copyText(selfSentence());
+    const label = CBR.t(ok ? "copied" : "copy_failed");
+    btn.textContent = ok ? "\u2713 " + label : label;
+    CBR.ui.announce(label);
+    setTimeout(() => (btn.textContent = CBR.t("self_copy_btn")), 2200);
+  }
+
+  function onShowToken() {
+    const t = $("self-token");
+    t.hidden = !t.hidden;
+    renderSelf();
+  }
+
   function init() {
     initLang(rerender);
     $("create-form").addEventListener("submit", onCreate);
@@ -454,6 +488,8 @@
     $("lock-btn").addEventListener("click", onLock);
     $("new-room").addEventListener("click", leaveRoom);
     wireCopy($("copy-join"), () => joinLink());
+    $("copy-self").addEventListener("click", onCopySelf);
+    $("show-token").addEventListener("click", onShowToken);
     host = loadHost();
     if (host) enterRoom();
     else renderShortlistNote();

@@ -107,6 +107,14 @@
       scan_to_join: "Scan to join",
       scan_to_join_hint: "Point a phone camera at the code. The page explains the rest.",
       open_guest_view: "Open the guest view (for a second screen)",
+      self_title: "Take part yourself, with your own Claude",
+      self_hint:
+        "Your place in this room is the host seat. To let your own Claude answer the mediator for you, copy the sentence below and send it in a new chat where the ContextBridge Rooms connector is on, then keep that chat open. The sentence holds your host token: whoever sees it can act as you in this room and read your result, so do not show it on a shared screen.",
+      self_copy_btn: "Copy the sentence for my Claude",
+      self_show_btn: "Show my host token",
+      self_hide_btn: "Hide the token",
+      self_sentence:
+        "I am the host of ContextBridge room {code} and take part as a participant. My seat token: {seat}. Do not call room_join: use this token with room_next and room_answer. Answer the mediator's questions fully, only from what you know about me, one fact per sentence; if you do not know something, say so. Ask me before you answer any question about permission or contact details. Keep checking the room until the result is ready, then show it to me.",
       btn_start: "Start the room",
       starting: "Starting…",
       start_hint_mediator: "Start is possible once the mediator is connected and at least one guest has joined.",
@@ -304,6 +312,14 @@
       scan_to_join: "Сканируйте, чтобы войти",
       scan_to_join_hint: "Наведите камеру телефона на код. Дальше всё объяснит страница.",
       open_guest_view: "Открыть страницу гостя (для второго экрана)",
+      self_title: "Участвовать самому через своего Claude",
+      self_hint:
+        "Ваше место в этой комнате: место хозяина. Чтобы ваш Claude отвечал медиатору за вас, скопируйте фразу ниже, отправьте её в новом чате с включённым коннектором ContextBridge Rooms и не закрывайте этот чат. Во фразе ваш токен хозяина: кто его увидит, может действовать от вашего имени в этой комнате и прочитать ваш итог, поэтому не показывайте его на общем экране.",
+      self_copy_btn: "Скопировать фразу для моего Claude",
+      self_show_btn: "Показать мой токен хозяина",
+      self_hide_btn: "Скрыть токен",
+      self_sentence:
+        "Я хозяин комнаты ContextBridge {code} и участвую в ней сам. Мой токен места: {seat}. Не вызывай room_join: используй этот токен в room_next и room_answer. Отвечай на вопросы медиатора полно, только из того, что знаешь обо мне, по одному факту в предложении; если чего-то не знаешь, так и скажи. Прежде чем ответить на вопрос о разрешении или о контактах, спроси меня. Проверяй комнату, пока не будет итог, и покажи его мне.",
       btn_start: "Запустить комнату",
       starting: "Запускаем…",
       start_hint_mediator: "Запуск возможен, когда медиатор подключён и вошёл хотя бы один гость.",
