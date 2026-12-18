@@ -51,6 +51,20 @@
           </div>
           <p class="err" id="f-template-err" hidden></p>
         </fieldset>
+        <fieldset class="field">
+          <legend data-i18n="f_stance">How agents present their people</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="stance" value="honest" checked>
+              <span><strong data-i18n="stance_honest"></strong><span class="choice-d" data-i18n="stance_honest_d"></span></span></label>
+            <label class="choice"><input type="radio" name="stance" value="advocate">
+              <span><strong data-i18n="stance_advocate"></strong><span class="choice-d" data-i18n="stance_advocate_d"></span></span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="choice check"><input type="checkbox" id="f-auto-act" name="auto_act" aria-describedby="f-auto-act-warn">
+            <span><strong data-i18n="f_auto_act">Let agents start the next steps after the result</strong>
+            <span class="choice-d warn-note" id="f-auto-act-warn" data-i18n="f_auto_act_warn"></span></span></label>
+        </div>
         <div class="field-row">
           <div class="field">
             <label for="f-name" data-i18n="f_name">Your name</label>
@@ -82,6 +96,10 @@
       <p class="eyebrow" data-i18n="label_room">Room</p>
       <h1 id="room-title" class="room-title"></h1>
       <p id="room-status" class="status-line" aria-live="polite"></p>
+      <p class="actions" id="new-room-top-row" hidden>
+        <button type="button" id="new-room-top" class="btn-primary" aria-describedby="new-room-hint" data-i18n="new_room">Create another room</button>
+      </p>
+      <p id="room-mode" class="hint" hidden></p>
 
       <div class="stage">
         <div class="stage-code">
@@ -115,6 +133,7 @@
           <dt data-i18n="label_mediator">Mediator</dt><dd><span id="host-mediator" class="pill"></span></dd>
           <dt data-i18n="label_people">In the room</dt><dd><span id="host-count"></span><ul id="host-names" class="names"></ul><p id="host-names-hint" class="hint" hidden></p></dd>
           <dt data-i18n="label_progress">Progress</dt><dd class="progress-row"><progress id="host-progress" max="100" value="0" aria-labelledby="host-progress-text"></progress> <span id="host-progress-text">0%</span></dd>
+          <dt id="host-rounds-dt" data-i18n="label_rounds" hidden>Answers per round</dt><dd id="host-rounds-dd" hidden><ul id="host-rounds" class="names"></ul></dd>
         </dl>
         <p id="host-closes" class="hint" hidden></p>
         <div class="start-row">

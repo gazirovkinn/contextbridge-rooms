@@ -79,6 +79,7 @@
   const NAME_RE = /^\p{L}[\p{L}\p{M}'-]*(?: \p{L}[\p{L}\p{M}'-]*){0,2}$/u;
   const SCRIPT_RES = [/\p{Script=Latin}/u, /\p{Script=Cyrillic}/u, /\p{Script=Greek}/u];
   const TEMPLATES = ["teammate_match", "shortlist", "service_fit", "open"];
+  const STANCES = ["honest", "advocate"];
   const LIMITS = { title: 120, goal: 2000, name: 30, createKey: 200, maxMin: 2, maxMax: 100, maxDefault: 12 };
 
   function validateName(raw) {
@@ -115,7 +116,32 @@
       if (charCount(key) > LIMITS.createKey) errors.create_key = { key: "err_too_long", max: LIMITS.createKey };
       else body.create_key = key;
     }
+    // v5: representation mode (honest or advocate) and auto_act (sent only when switched on; off is the server default)
+    const stance = input.stance == null ? "" : String(input.stance);
+    if (stance) {
+      if (STANCES.includes(stance)) body.stance = stance;
+      else errors.stance = { key: "err_form" };
+    }
+    if (input.auto_act === true) body.auto_act = true;
     return { ok: Object.keys(errors).length === 0, body, errors };
+  }
+
+  /** v5: the my.html fragment "#code=XXXXXXXX&v=<view token>"; null when either part is missing or malformed. */
+  function parseViewFragment(hash) {
+    const h = String(hash || "").replace(/^#/, "");
+    if (!h || h.length > 200) return null;
+    const p = new URLSearchParams(h);
+    const code = normalizeCode(p.get("code") || "");
+    const v = p.get("v") || "";
+    if (!code || !/^[A-Za-z0-9_-]{43}$/.test(v)) return null;
+    return { code, v };
+  }
+
+  /** v5: label key and variables for a round of the host's per-round progress. */
+  function roundLabel(round) {
+    if (round === "seal") return { key: "round_seal", vars: {} };
+    if (round === "consent") return { key: "round_consent", vars: {} };
+    return { key: "round_n", vars: { n: String(round) } };
   }
 
   // ---- sentences for the guest ----
@@ -244,6 +270,9 @@
     cleanText,
     validateName,
     validateCreate,
+    parseViewFragment,
+    roundLabel,
+    STANCES,
     joinSentence,
     cbJoinCommand,
     describeStatus,

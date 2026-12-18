@@ -103,7 +103,21 @@ textarea { resize: vertical; min-height: 7rem; }
   .stage .code-big { font-size: clamp(3rem, 6.2vw, 7.5rem); }
 }
 .code-big { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 800; font-size: clamp(2.6rem, 11vw, 7.5rem); line-height: 1; letter-spacing: 0.04em; margin: 0.2rem 0 0.6rem; white-space: nowrap; }
+/* v5: the code is sized by the width of its own column (container query units), so it is never clipped next to the QR.
+   9 monospace characters with 0.04em spacing are about 5.8em wide: 16.5cqi keeps a margin at every width. */
+.stage-code { container-type: inline-size; min-width: 0; }
+@supports (font-size: 1cqi) {
+  .stage-code .code-big, .stage .stage-code .code-big { font-size: clamp(1.4rem, 16.5cqi, 7.5rem); }
+}
 .stage-qr { margin: 0; text-align: center; }
+/* v5: create form: the auto_act box and its warning; my.html question and answer list */
+.choice.check input { accent-color: var(--warn-fg); }
+.warn-note { color: var(--warn-fg); }
+.rounds-list { list-style: none; padding: 0; margin: 0; }
+.qa { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; margin: 0 0 0.8rem; }
+.qa-q { font-weight: 700; margin: 0 0 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qa-a { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qa-meta { margin: 0.4rem 0 0; }
 .stage-qr figcaption { margin-top: 0.6rem; font-size: 1.05rem; }
 .qr { background: #fff; display: inline-block; line-height: 0; }
 .qr { max-width: 100%; }

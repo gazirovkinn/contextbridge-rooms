@@ -70,7 +70,10 @@
   function readForm() {
     const f = $("create-form");
     const tpl = f.querySelector('input[name="template"]:checked');
+    const stance = f.querySelector('input[name="stance"]:checked');
     return {
+      stance: stance ? stance.value : "honest",
+      auto_act: $("f-auto-act").checked === true,
       title: $("f-title").value,
       goal: $("f-goal").value,
       template: tpl ? tpl.value : "",
@@ -132,6 +135,8 @@
       seat_id: typeof d.host_seat_id === "string" ? d.host_seat_id : null,
       title: v.body.title,
       template: v.body.template,
+      stance: d.stance === "advocate" ? "advocate" : "honest",
+      auto_act: d.auto_act === true,
       join_url: typeof d.join_url === "string" ? d.join_url : null,
       base: CBR.config.BASE,
       saved_at: Date.now(),
@@ -260,6 +265,9 @@
     setStatusLine($("room-status"), key, statusKind(key));
     if (lastStatus) renderStatusPanel("host", lastStatus);
     renderNames();
+    renderRounds();
+    renderMode();
+    show($("new-room-top-row"), !!lastStatus && lastStatus.state === "closed");
     renderLock();
     const btn = $("start-btn");
     const canStart = core.canStart(lastStatus) && key !== "st_unreachable";
@@ -318,6 +326,45 @@
 
   function doc() {
     return root.document;
+  }
+
+  /** v5: per-round progress from the host's own seat status: counts of seats only, never content. */
+  function renderRounds() {
+    const list = $("host-rounds");
+    clear(list);
+    const rounds = seatInfo && Array.isArray(seatInfo.rounds) ? seatInfo.rounds : null;
+    const visible = !!rounds && !!lastStatus && lastStatus.state === "running";
+    show($("host-rounds-dt"), visible);
+    show($("host-rounds-dd"), visible);
+    if (!visible) return;
+    if (rounds.length === 0) {
+      const li = doc().createElement("li");
+      li.className = "muted";
+      li.textContent = CBR.t("rounds_none");
+      list.appendChild(li);
+      return;
+    }
+    for (const r of rounds) {
+      if (!r || !Number.isFinite(r.seats_asked) || !Number.isFinite(r.seats_answered)) continue;
+      const lab = core.roundLabel(r.round);
+      const li = doc().createElement("li");
+      li.textContent = CBR.t("round_line", { round: CBR.t(lab.key, lab.vars), answered: String(r.seats_answered), asked: String(r.seats_asked) });
+      list.appendChild(li);
+    }
+  }
+
+  /** v5: one line under the status with the room's mode, as chosen on the form. */
+  function renderMode() {
+    const m = $("room-mode");
+    if (!host || !host.stance) {
+      show(m, false);
+      return;
+    }
+    const keys = host.stance === "advocate"
+      ? (host.auto_act ? "mode_line_advocate_auto" : "mode_line_advocate")
+      : (host.auto_act ? "mode_line_honest_auto" : "mode_line_honest");
+    setText(m, CBR.t(keys));
+    show(m, true);
   }
 
   function showManage(key, kind) {
@@ -428,6 +475,7 @@
     show($("manage-msg"), false);
     clear($("join-qr"));
     show($("room-view"), false);
+    show($("new-room-top-row"), false);
     show($("create-view"), true);
     show($("start-msg"), false);
     renderShortlistNote();
@@ -487,6 +535,7 @@
     $("start-btn").addEventListener("click", onStart);
     $("lock-btn").addEventListener("click", onLock);
     $("new-room").addEventListener("click", leaveRoom);
+    $("new-room-top").addEventListener("click", leaveRoom);
     wireCopy($("copy-join"), () => joinLink());
     $("copy-self").addEventListener("click", onCopySelf);
     $("show-token").addEventListener("click", onShowToken);

@@ -49,5 +49,7 @@
     seatStatus: (token) => call("GET", "/seat/status", { token }),
     lockRoom: (code, token, locked) => call("POST", "/rooms/" + enc(code) + "/lock", { token, body: { locked: locked === true } }),
     removeSeat: (code, token, seatId) => call("POST", "/rooms/" + enc(code) + "/remove", { token, body: { seat_id: seatId } }),
+    // v5: a seat's own view; the token is the read-only view token from the my.html fragment
+    myView: (code, viewToken) => call("GET", "/rooms/" + enc(code) + "/view", { token: viewToken }),
   };
 })(globalThis);
